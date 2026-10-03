@@ -195,7 +195,7 @@ RentPilot/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/RentPilot.git
+   git clone https://github.com/simo514/RentPilot.git
    cd RentPilot
    ```
 
@@ -388,7 +388,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the ISC License.
 
 ---
 
