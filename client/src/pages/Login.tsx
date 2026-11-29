@@ -39,7 +39,7 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-[100dvh] flex">
       {/* Left decorative panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-amber-400 via-primary-500 to-amber-600 flex-col justify-between p-12 relative overflow-hidden">
         {/* Background circles */}
@@ -70,7 +70,7 @@ function Login() {
       </div>
 
       {/* Right login panel */}
-      <div className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-12">
+      <div className="flex-1 flex items-center justify-center bg-gray-50 px-6 py-12 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(3rem+env(safe-area-inset-bottom))]">
         <div className="w-full max-w-sm animate-slide-up">
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
@@ -108,6 +108,10 @@ function Login() {
                   onChange={(e) => setUsername(e.target.value)}
                   className="input-modern pl-10"
                   placeholder="Enter your username"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   autoFocus
                   disabled={loading}
@@ -130,6 +134,7 @@ function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="input-modern pl-10"
                   placeholder="Enter your password"
+                  autoComplete="current-password"
                   required
                   disabled={loading}
                 />

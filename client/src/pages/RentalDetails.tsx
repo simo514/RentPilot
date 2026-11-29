@@ -47,15 +47,16 @@ function RentalDetails() {
   if (!rental) return <p className="text-center mt-10">Rental not found.</p>;
 
   return (
-  <div className="space-y-7 animate-fade-in">
+  <div className="space-y-5 md:space-y-7 animate-fade-in">
   {/* Top bar */}
-  <div className="flex justify-between items-center">
+  <div className="flex justify-between items-center gap-3">
     <button
       onClick={() => navigate('/rentals')}
       className="btn-secondary"
     >
       <ArrowLeft className="h-4 w-4 mr-2" />
-      Back to Rentals
+      <span className="sm:hidden">Back</span>
+      <span className="hidden sm:inline">Back to Rentals</span>
     </button>
 
     {rental.status === 'active' && (
@@ -68,9 +69,9 @@ function RentalDetails() {
     )}
   </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
         {/* Client Information */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-violet-50">
               <User className="h-4 w-4 text-violet-600" />
@@ -79,16 +80,16 @@ function RentalDetails() {
           </h2>
           <dl className="space-y-2.5">
             {[['First Name', rental.client.firstName], ['Last Name', rental.client.lastName], ['Phone', rental.client.phone], ['Email', rental.client.email]].map(([k, v]) => (
-              <div key={k} className="flex justify-between text-sm">
-                <dt className="text-gray-500">{k}</dt>
-                <dd className="font-medium text-gray-900 text-right">{v || '—'}</dd>
+              <div key={k} className="flex justify-between gap-4 text-sm">
+                <dt className="text-gray-500 shrink-0">{k}</dt>
+                <dd className="font-medium text-gray-900 text-right min-w-0 break-words">{v || '—'}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         {/* Vehicle Details */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-50">
               <Car className="h-4 w-4 text-blue-600" />
@@ -97,16 +98,16 @@ function RentalDetails() {
           </h2>
           <dl className="space-y-2.5">
             {[['Make & Model', `${rental.car.make} ${rental.car.model}`], ['Year', rental.car.year], ['License Plate', rental.car.matricule]].map(([k, v]) => (
-              <div key={k} className="flex justify-between text-sm">
-                <dt className="text-gray-500">{k}</dt>
-                <dd className="font-medium text-gray-900 text-right">{v || '—'}</dd>
+              <div key={k} className="flex justify-between gap-4 text-sm">
+                <dt className="text-gray-500 shrink-0">{k}</dt>
+                <dd className="font-medium text-gray-900 text-right min-w-0 break-words">{v || '—'}</dd>
               </div>
             ))}
           </dl>
         </div>
 
         {/* Rental Period */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-primary-50">
               <Calendar className="h-4 w-4 text-primary-600" />
@@ -114,24 +115,24 @@ function RentalDetails() {
             Rental Period
           </h2>
           <dl className="space-y-2.5">
-            <div className="flex justify-between text-sm">
-              <dt className="text-gray-500">Start Date</dt>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-gray-500 shrink-0">Start Date</dt>
               <dd className="font-medium text-gray-900">{new Date(rental.startDate).toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}</dd>
             </div>
-            <div className="flex justify-between text-sm">
-              <dt className="text-gray-500">End Date</dt>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-gray-500 shrink-0">End Date</dt>
               <dd className="font-medium text-gray-900">{new Date(rental.endDate).toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })}</dd>
             </div>
-            <div className="flex justify-between text-sm">
-              <dt className="text-gray-500">Daily Rate</dt>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-gray-500 shrink-0">Daily Rate</dt>
               <dd className="font-medium text-gray-900">${rental.dailyRate}</dd>
             </div>
-            <div className="flex justify-between text-sm">
-              <dt className="text-gray-500">Total Amount</dt>
+            <div className="flex justify-between gap-4 text-sm">
+              <dt className="text-gray-500 shrink-0">Total Amount</dt>
               <dd className="font-bold text-gray-900">${rental.totalPrice}</dd>
             </div>
-            <div className="flex justify-between text-sm items-center">
-              <dt className="text-gray-500">Status</dt>
+            <div className="flex justify-between gap-4 text-sm items-center">
+              <dt className="text-gray-500 shrink-0">Status</dt>
               <dd>
                 <span className={rental.status === 'active' ? 'badge-active' : 'badge-completed'}>
                   <span className={`w-1.5 h-1.5 rounded-full ${rental.status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
@@ -143,7 +144,7 @@ function RentalDetails() {
         </div>
 
         {/* Documents */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-50">
               <Paperclip className="h-4 w-4 text-amber-600" />
@@ -153,11 +154,11 @@ function RentalDetails() {
           {rental.documents && rental.documents.length > 0 ? (
             <div className="space-y-2.5">
               {rental.documents.map((doc, index) => (
-                <div key={index} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-xl border border-gray-100">
-                  <p className="text-sm text-gray-700 font-medium">{doc.name}</p>
+                <div key={index} className="flex items-center justify-between gap-3 py-2 px-3 bg-gray-50 rounded-xl border border-gray-100">
+                  <p className="text-sm text-gray-700 font-medium min-w-0 truncate">{doc.name}</p>
                   <button
                     onClick={() => setShowPreview(doc.image)}
-                    className="text-xs font-medium text-primary-600 hover:text-primary-700 flex items-center gap-1"
+                    className="shrink-0 text-sm font-medium text-primary-600 hover:text-primary-700 flex items-center gap-1 px-2 py-1.5 -mr-2 rounded-lg active:bg-primary-50"
                   >
                     <Eye className="h-3.5 w-3.5" /> View
                   </button>
@@ -170,7 +171,7 @@ function RentalDetails() {
         </div>
 
         {/* Rental Agreement */}
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50">
               <FileText className="h-4 w-4 text-emerald-600" />
@@ -179,7 +180,7 @@ function RentalDetails() {
           </h2>
           {rental.rentalAgreement ? (
             <button
-              className="btn-secondary text-sm"
+              className="btn-secondary text-sm w-full sm:w-auto"
               onClick={() => setShowAgreement(true)}
             >
               <Eye className="h-4 w-4 mr-1.5" />
@@ -194,46 +195,46 @@ function RentalDetails() {
 
       {/* Preview Modal */}
       {showPreview && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl">
-            <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
+        <div className="modal-backdrop">
+          <div className="modal-fullscreen">
+            <div className="flex flex-wrap justify-between items-center gap-2 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
               <h2 className="text-base font-semibold text-gray-900">Document Preview</h2>
-              <div className="flex items-center gap-2">
+              <button
+                onClick={() => { setShowPreview(null); setZoom(1); setImgOffset({ x: 0, y: 0 }); setRotate(0); }}
+                className="sm:order-last flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 active:bg-gray-100 text-2xl"
+                title="Close"
+                aria-label="Close"
+              >
+                ×
+              </button>
+              <div className="flex items-center gap-2 w-full sm:w-auto text-sm">
                 <button
-                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
+                  className="w-9 h-9 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-200"
                   onClick={() => {
                     setZoom(z => Math.max(0.2, z - 0.2));
                     setImgOffset({ x: 0, y: 0 });
                   }}
                   title="Zoom Out"
                 >−</button>
-                <span className="w-10 text-center">{Math.round(zoom * 100)}%</span>
+                <span className="w-12 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
                 <button
-                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
+                  className="w-9 h-9 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-200"
                   onClick={() => setZoom(z => Math.min(5, z + 0.2))}
                   title="Zoom In"
                 >+</button>
                 <button
-                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 ml-2"
+                  className="h-9 px-3 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-200 ml-auto sm:ml-2"
                   onClick={() => { setZoom(1); setImgOffset({ x: 0, y: 0 }); setRotate(0); }}
                   title="Reset Zoom"
                 >Reset</button>
-                {/* Flip button removed */}
                 <button
-                  className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300 ml-2"
+                  className="h-9 px-3 bg-gray-100 rounded-lg hover:bg-gray-200 active:bg-gray-200"
                   onClick={() => setRotate(r => (r + 90) % 360)}
                   title="Rotate 90°"
                 >Rotate</button>
-                <button
-                  onClick={() => { setShowPreview(null); setZoom(1); setImgOffset({ x: 0, y: 0 }); setRotate(0); }}
-                  className="text-gray-500 hover:text-gray-700 ml-4 text-2xl"
-                  title="Close"
-                >
-                  ×
-                </button>
               </div>
             </div>
-            <div className="flex-1 p-4 flex justify-center items-center select-none">
+            <div className="flex-1 min-h-0 p-2 sm:p-4 flex justify-center items-center select-none bg-gray-50 sm:bg-white" style={{ touchAction: zoom > 1 ? 'none' : 'auto' }}>
               <div
                 style={{
                   maxHeight: '100%',
@@ -301,7 +302,7 @@ function RentalDetails() {
                   src={showPreview}
                   alt="Document Preview"
                   style={{
-                    maxHeight: '67vh',
+                    maxHeight: 'min(67vh, 100%)',
                     maxWidth: '100%',
                     objectFit: 'contain',
                     borderRadius: '8px',
@@ -326,26 +327,27 @@ function RentalDetails() {
 
       {/* Rental Agreement Modal */}
       {showAgreement && rental.rentalAgreement && (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div className="bg-white rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col overflow-auto shadow-2xl">
-          <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
-            <h2 className="text-base font-semibold text-gray-900">Rental Agreement</h2>
-            <div className="flex items-center gap-2">
+      <div className="modal-backdrop">
+        <div className="modal-fullscreen">
+          <div className="flex justify-between items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
+            <h2 className="text-base font-semibold text-gray-900 truncate">Rental Agreement</h2>
+            <div className="flex items-center gap-2 shrink-0">
               <button
-                className="px-3 py-1 bg-primary-500 text-white rounded hover:bg-primary-600"
+                className="btn-primary text-sm py-2"
                 onClick={handleDownloadAgreementPdf}
               >
                 Download
               </button>
               <button
                 onClick={() => setShowAgreement(false)}
-                className="text-gray-500 hover:text-gray-700 ml-2"
+                className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 active:bg-gray-100 text-2xl"
+                aria-label="Close"
               >
                 ×
               </button>
             </div>
           </div>
-          <div className="flex-1 p-4 overflow-auto">
+          <div className="flex-1 min-h-0 p-3 sm:p-4 overflow-auto overscroll-contain">
             <div
               id="rental-agreement-html-content"
               dangerouslySetInnerHTML={{ __html: rental.rentalAgreement }}

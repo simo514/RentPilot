@@ -78,32 +78,32 @@ function Dashboard() {
   ];
 
   return (
-    <div className="space-y-7 animate-fade-in">
+    <div className="space-y-5 md:space-y-7 animate-fade-in">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-sm text-gray-500 mt-0.5">
             {now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
           </p>
         </div>
-        <Link to="/rentals/new" className="btn-primary">
+        <Link to="/rentals/new" className="btn-primary hidden md:inline-flex shrink-0">
           <PlusCircle className="h-4 w-4 mr-2" />
           New Rental
         </Link>
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
         {stats.map(({ label, value, icon: Icon, color, bg }) => (
-          <div key={label} className="card p-5 flex items-center gap-4 hover:shadow-card-hover transition-shadow duration-200">
-            <div className={`flex items-center justify-center w-11 h-11 rounded-xl ${bg} shrink-0`}>
+          <div key={label} className="card p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:shadow-card-hover transition-shadow duration-200">
+            <div className={`flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-xl ${bg} shrink-0`}>
               <Icon className={`h-5 w-5 ${color}`} strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-gray-500 truncate">{label}</p>
-              <p className="text-2xl font-bold text-gray-900 leading-tight mt-0.5">{value}</p>
+              <p className="text-xs font-medium text-gray-500 leading-snug">{label}</p>
+              <p className="text-xl md:text-2xl font-bold text-gray-900 leading-tight mt-0.5 truncate">{value}</p>
             </div>
           </div>
         ))}
@@ -111,7 +111,7 @@ function Dashboard() {
 
       {/* Recent Rentals */}
       <div className="card overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 md:px-6 py-4 border-b border-gray-100">
           <h2 className="text-base font-semibold text-gray-900">Recent Rentals</h2>
           <Link
             to="/rentals"
@@ -128,7 +128,47 @@ function Dashboard() {
             <p className="text-sm text-gray-400 mt-3">Loading rentals…</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Mobile list */}
+          <ul className="md:hidden divide-y divide-gray-100">
+            {recentRentals.length === 0 ? (
+              <li className="px-4 py-12 text-center">
+                <Car className="h-8 w-8 text-gray-200 mx-auto mb-3" />
+                <p className="text-sm font-medium text-gray-400">No rentals yet</p>
+                <p className="text-xs text-gray-400 mt-1">Create your first rental to get started.</p>
+              </li>
+            ) : (
+              recentRentals.map((rental: Rental) => (
+                <li key={rental._id}>
+                  <Link
+                    to={`/rental/${rental._id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3.5 active:bg-gray-50"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {rental.client ? `${rental.client.firstName} ${rental.client.lastName}` : 'N/A'}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5 truncate">
+                        {rental.car ? `${rental.car.make} ${rental.car.model}` : 'N/A'}
+                        {rental.car?.matricule && ` · ${rental.car.matricule}`}
+                      </p>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        {rental.startDate ? new Date(rental.startDate).toLocaleDateString() : 'N/A'}
+                        {' → '}
+                        {rental.endDate ? new Date(rental.endDate).toLocaleDateString() : 'N/A'}
+                      </p>
+                    </div>
+                    <span className="text-sm font-bold text-gray-900 shrink-0">
+                      {rental.totalPrice !== undefined ? `$${rental.totalPrice}` : 'N/A'}
+                    </span>
+                  </Link>
+                </li>
+              ))
+            )}
+          </ul>
+
+          {/* Desktop table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full">
               <thead>
                 <tr className="bg-gray-50/60">
@@ -181,6 +221,7 @@ function Dashboard() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

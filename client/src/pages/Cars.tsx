@@ -71,12 +71,12 @@ function Cars() {
   };
 
   return (
-    <div className="space-y-7 animate-fade-in">
+    <div className="space-y-5 md:space-y-7 animate-fade-in">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Cars</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl md:text-2xl font-bold text-gray-900">Cars</h1>
           <p className="text-sm text-gray-500 mt-0.5">{cars.length} vehicle{cars.length !== 1 ? 's' : ''} in fleet</p>
         </div>
         <button
@@ -84,7 +84,7 @@ function Cars() {
             setIsModalOpen(true);
             setNewCar(resetCar());
           }}
-          className="btn-primary"
+          className="btn-primary shrink-0"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Car
@@ -101,14 +101,14 @@ function Cars() {
           <p className="text-sm text-gray-400 mt-1">Click "Add Car" to add your first vehicle.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
           {cars.map((car) => (
             <div
               key={car._id}
               className="card overflow-hidden group hover:shadow-card-hover transition-shadow duration-200"
             >
               {/* Image */}
-              <div className="relative h-44 bg-gray-100 overflow-hidden">
+              <div className="relative h-48 sm:h-44 bg-gray-100 overflow-hidden">
                 <img
                   src={car.image}
                   alt={`${car.make} ${car.model}`}
@@ -126,7 +126,7 @@ function Cars() {
               {/* Info */}
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-base font-semibold text-gray-900 leading-snug">
                       {car.make} {car.model}
                     </h3>
@@ -152,14 +152,14 @@ function Cars() {
                         available: car.available,
                       });
                     }}
-                    className="btn-secondary flex-1 text-xs py-2"
+                    className="btn-secondary flex-1 text-xs py-2.5 sm:py-2"
                   >
                     <Edit2 className="h-3.5 w-3.5 mr-1.5" />
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(car._id)}
-                    className="flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-medium border border-red-200 text-red-600 bg-white hover:bg-red-50 transition-all duration-150 shadow-sm"
+                    className="flex-1 inline-flex items-center justify-center px-3 py-2.5 sm:py-2 rounded-xl text-xs font-medium border border-red-200 text-red-600 bg-white hover:bg-red-50 active:bg-red-50 transition-all duration-150 shadow-sm"
                   >
                     <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                     Delete
@@ -173,9 +173,9 @@ function Cars() {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="modal-backdrop">
+          <div className="modal-sheet sm:max-w-md">
+            <div className="sticky top-0 bg-white z-10 flex items-center justify-between px-5 sm:px-6 py-4 border-b border-gray-100">
               <h2 className="text-lg font-semibold text-gray-900">
                 {isEditing ? 'Edit Car' : 'Add New Car'}
               </h2>
@@ -190,7 +190,7 @@ function Cars() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="make" className="block text-sm font-medium text-gray-700 mb-1.5">Make</label>
@@ -222,6 +222,7 @@ function Cars() {
                   <input
                     type="text"
                     id="year"
+                    inputMode="numeric"
                     value={newCar.year}
                     onChange={(e) => setNewCar({ ...newCar, year: e.target.value })}
                     className="input-modern"
@@ -273,8 +274,8 @@ function Cars() {
 
       {/* Delete Confirmation */}
       {showConfirmDialog && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-sm shadow-2xl p-6">
+        <div className="modal-backdrop" onClick={cancelDelete}>
+          <div className="modal-sheet sm:max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-center w-12 h-12 rounded-full bg-red-50 mx-auto mb-4">
               <Trash2 className="h-6 w-6 text-red-500" />
             </div>

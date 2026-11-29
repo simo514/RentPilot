@@ -161,54 +161,54 @@ function RentalSummary() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5 md:space-y-6 animate-fade-in">
 
-      <div className="flex items-center justify-between">
-        <button onClick={() => navigate(-1)} className="btn-secondary">
+      <div className="flex items-center justify-between gap-3">
+        <button onClick={() => navigate(-1)} className="btn-secondary shrink-0">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back
         </button>
-        <h1 className="text-2xl font-bold text-gray-900">Rental Summary</h1>
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900 truncate">Rental Summary</h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="card p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4">Client Information</h2>
           <dl className="space-y-2">
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Name</dt><dd className="font-medium text-gray-900">{rentalData.client.firstName} {rentalData.client.lastName}</dd></div>
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Phone</dt><dd className="font-medium text-gray-900">{rentalData.client.phone}</dd></div>
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Email</dt><dd className="font-medium text-gray-900">{rentalData.client.email}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Name</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{rentalData.client.firstName} {rentalData.client.lastName}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Phone</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{rentalData.client.phone}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Email</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{rentalData.client.email}</dd></div>
           </dl>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4">Vehicle Details</h2>
           <dl className="space-y-2">
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Car</dt><dd className="font-medium text-gray-900">{car.make} {car.model}</dd></div>
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Matricule</dt><dd className="font-medium text-gray-900">{car.matricule}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Car</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{car.make} {car.model}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Matricule</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{car.matricule}</dd></div>
           </dl>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4">Rental Period</h2>
           <dl className="space-y-2">
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">Start Date</dt><dd className="font-medium text-gray-900">{formatDateTime(rentalData.startDate)}</dd></div>
-            <div className="flex justify-between text-sm"><dt className="text-gray-500">End Date</dt><dd className="font-medium text-gray-900">{formatDateTime(rentalData.endDate)}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">Start Date</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{formatDateTime(rentalData.startDate)}</dd></div>
+            <div className="flex justify-between gap-4 text-sm"><dt className="text-gray-500 shrink-0">End Date</dt><dd className="font-medium text-gray-900 text-right min-w-0 break-words">{formatDateTime(rentalData.endDate)}</dd></div>
           </dl>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h2 className="text-base font-semibold text-gray-900 mb-4">Documents</h2>
-          <button onClick={handleViewAgreement} className="btn-secondary text-sm">
+          <button onClick={handleViewAgreement} className="btn-secondary text-sm w-full sm:w-auto">
             <FileText className="h-4 w-4 mr-2 text-primary-500" />
             View Rental Agreement
           </button>
         </div>
       </div>
 
-      <div className="card p-6">
+      <div className="card p-4 sm:p-6">
         <h2 className="text-base font-semibold text-gray-900 mb-5">Required Documents</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
           {(['driverLicense', 'idCard'] as const).map((type) => {
             const docName = type === 'driverLicense' ? 'Driver License' : 'ID Card';
             const label = type === 'driverLicense' ? "Driver's License" : 'ID Card';
@@ -219,7 +219,7 @@ function RentalSummary() {
                 <div className="flex items-center gap-3">
                   <label className="flex-1 cursor-pointer">
                     <input type="file" accept="image/*" className="hidden" onChange={(e) => { const file = e.target.files?.[0]; if (file) handleFileUpload(type, file); }} />
-                    <div className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed transition-colors ${
+                    <div className={`flex items-center justify-center gap-2 px-4 py-4 sm:py-3 rounded-xl border-2 border-dashed transition-colors ${
                       uploaded ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-primary-300 hover:bg-primary-50/30'
                     }`}>
                       <Upload className="h-4 w-4" />
@@ -227,7 +227,7 @@ function RentalSummary() {
                     </div>
                   </label>
                   {uploaded && (
-                    <button onClick={() => handlePreview(type)} className="flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 text-gray-500 hover:text-primary-600 hover:border-primary-300 bg-white shadow-sm transition-colors">
+                    <button onClick={() => handlePreview(type)} aria-label={`Preview ${label}`} className="flex items-center justify-center w-12 h-12 sm:w-10 sm:h-10 rounded-xl border border-gray-200 text-gray-500 hover:text-primary-600 hover:border-primary-300 bg-white shadow-sm transition-colors">
                       <Eye className="h-4 w-4" />
                     </button>
                   )}
@@ -239,7 +239,7 @@ function RentalSummary() {
       </div>
 
       <div className="flex justify-end">
-        <button onClick={handleCreateRental} disabled={loading} className="btn-primary">
+        <button onClick={handleCreateRental} disabled={loading} className="btn-primary w-full sm:w-auto py-3 sm:py-2.5">
           <Check className="h-4 w-4 mr-2" />
           {loading ? 'Creating…' : 'Confirm & Create Rental'}
         </button>
@@ -247,16 +247,16 @@ function RentalSummary() {
 
       {/* Rental Agreement Template Modal */}
       {templateHtml && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col overflow-auto shadow-2xl">
-            <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
-              <h2 className="text-base font-semibold text-gray-900">Rental Agreement Template</h2>
-              <div className="flex items-center gap-2">
-                <button onClick={handleDownloadTemplatePdf} className="btn-primary text-xs py-1.5">Download</button>
-                <button onClick={() => setTemplateHtml(null)} className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors text-xl">×</button>
+        <div className="modal-backdrop">
+          <div className="modal-fullscreen">
+            <div className="flex justify-between items-center gap-3 px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
+              <h2 className="text-base font-semibold text-gray-900 truncate">Rental Agreement</h2>
+              <div className="flex items-center gap-2 shrink-0">
+                <button onClick={handleDownloadTemplatePdf} className="btn-primary text-sm py-2">Download</button>
+                <button onClick={() => setTemplateHtml(null)} aria-label="Close" className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors text-xl">×</button>
               </div>
             </div>
-            <div className="flex-1 p-5 overflow-auto">
+            <div className="flex-1 min-h-0 p-3 sm:p-5 overflow-auto overscroll-contain">
               <div id="template-html-content" dangerouslySetInnerHTML={{ __html: templateHtml }} className="prose max-w-none" />
             </div>
           </div>
@@ -264,14 +264,14 @@ function RentalSummary() {
       )}
 
       {showPreview && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-4xl h-[80vh] flex flex-col shadow-2xl">
-            <div className="flex justify-between items-center px-5 py-4 border-b border-gray-100">
+        <div className="modal-backdrop">
+          <div className="modal-fullscreen">
+            <div className="flex justify-between items-center px-4 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
               <h2 className="text-base font-semibold text-gray-900">Document Preview</h2>
-              <button onClick={() => { URL.revokeObjectURL(showPreview); setShowPreview(null); }} className="flex items-center justify-center w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors text-xl">×</button>
+              <button onClick={() => { URL.revokeObjectURL(showPreview); setShowPreview(null); }} aria-label="Close" className="flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors text-xl">×</button>
             </div>
-            <div className="flex-1 p-4 flex justify-center items-center">
-              <img src={showPreview} alt="Document Preview" style={{ maxHeight: '67vh', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px' }} className="shadow-md" draggable={false} onDragStart={e => e.preventDefault()} />
+            <div className="flex-1 min-h-0 p-2 sm:p-4 flex justify-center items-center bg-gray-50 sm:bg-white">
+              <img src={showPreview} alt="Document Preview" style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain', borderRadius: '8px' }} className="shadow-md" draggable={false} onDragStart={e => e.preventDefault()} />
             </div>
           </div>
         </div>

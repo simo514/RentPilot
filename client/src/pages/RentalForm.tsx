@@ -157,12 +157,12 @@ function RentalForm() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5 md:space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Create New Rental</h1>
+        <h1 className="text-xl md:text-2xl font-bold text-gray-900">Create New Rental</h1>
         <p className="text-sm text-gray-500 mt-0.5">Fill in the details below to register a new rental.</p>
       </div>
-      <div className="card p-6">
+      <div className="card p-4 sm:p-6">
         <form className="space-y-6" onSubmit={handleSubmit}>
           {/* Client Info */}
           <div>
@@ -184,13 +184,13 @@ function RentalForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
                   <FaPhone className="text-primary-400 text-xs" /> Phone
                 </label>
-                <input type="tel" name="clientPhone" value={formData.clientPhone} onChange={handleChange} className="input-modern" />
+                <input type="tel" inputMode="tel" autoComplete="tel" name="clientPhone" value={formData.clientPhone} onChange={handleChange} className="input-modern" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
                   <FaEnvelope className="text-primary-400 text-xs" /> Email
                 </label>
-                <input type="email" name="clientEmail" value={formData.clientEmail} onChange={handleChange} className="input-modern" />
+                <input type="email" inputMode="email" autoComplete="email" autoCapitalize="none" name="clientEmail" value={formData.clientEmail} onChange={handleChange} className="input-modern" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
@@ -290,7 +290,7 @@ function RentalForm() {
                 <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
                   <FaMoneyBill className="text-primary-400 text-xs" /> Daily Rate
                 </label>
-                <input type="number" name="dailyRate" value={formData.dailyRate} onChange={handleChange} className="input-modern" required />
+                <input type="number" inputMode="decimal" name="dailyRate" value={formData.dailyRate} onChange={handleChange} className="input-modern" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
@@ -302,7 +302,7 @@ function RentalForm() {
           </div>
 
           <div className="pt-2">
-            <button type="submit" disabled={loading || isReturnBeforeStart} className="btn-primary">
+            <button type="submit" disabled={loading || isReturnBeforeStart} className="btn-primary w-full sm:w-auto py-3 sm:py-2.5">
               {loading ? 'Creating…' : 'Create Rental'}
             </button>
           </div>
