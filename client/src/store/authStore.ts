@@ -42,9 +42,18 @@ const useAuthStore = create<AuthStore>()((set, get) => ({
       set({ isAuthenticated: true, user: data.user, loading: false, initialized: true, error: null });
       return true;
     } catch (error: any) {
+      const status: number | undefined = error.response?.status;
+      const serverMessage =
+        typeof error.response?.data === 'object' ? error.response?.data?.message : undefined;
       const errorMessage =
-        error.response?.data?.message ||
-        (error.response ? 'Login failed. Please try again.' : 'Cannot reach the server. Check your connection.');
+        serverMessage ||
+        (!error.response
+          ? 'Cannot reach the server. Check your connection, or make sure you are on the main app address.'
+          : status === 429
+            ? 'Too many attempts. Please wait 15 minutes and try again.'
+            : status && status >= 500
+              ? `The server is starting up or unavailable (error ${status}). Wait a minute and try again.`
+              : `Login failed (error ${status}). Please try again.`);
       set({ loading: false, error: errorMessage, isAuthenticated: false, user: null });
       return false;
     }
