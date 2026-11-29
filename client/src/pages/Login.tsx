@@ -6,7 +6,7 @@ import { Car, Lock, User } from 'lucide-react';
 function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const { login, loading, error, clearError, isAuthenticated } = useAuthStore();
+  const { login, loading, error, clearError, isAuthenticated, initialized, checkAuth } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -17,6 +17,11 @@ function Login() {
       navigate(from, { replace: true });
     }
   }, [isAuthenticated, navigate, location]);
+
+  // If this device still has a valid session, skip the login form
+  useEffect(() => {
+    if (!initialized) checkAuth();
+  }, [initialized, checkAuth]);
 
   // Clear error when component unmounts
   useEffect(() => {

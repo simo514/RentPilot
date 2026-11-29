@@ -3,8 +3,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import session from 'express-session';
-import MongoStore from 'connect-mongo';
 import morgan from 'morgan';
 import rentalRoutes from './routes/rental.routes.js';
 import carRoutes from './routes/car.routes.js';
@@ -15,10 +13,12 @@ import { errorHandler, notFound } from './middleware/errorHandler.js';
 import logger from './utils/logger.js';
 import path from 'path';
 
-// Crash early in production if SESSION_SECRET is missing or still set to the insecure default
+// Crash early in production if no JWT signing secret is configured
+// (JWT_SECRET, or SESSION_SECRET as a fallback for existing deployments)
 if (process.env.NODE_ENV === 'production') {
-  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'your-secret-key-change-in-production') {
-    console.error('FATAL: SESSION_SECRET env var is missing or set to the insecure default. Set a strong random secret before deploying.');
+  const secret = process.env.JWT_SECRET || process.env.SESSION_SECRET;
+  if (!secret || secret === 'your-secret-key-change-in-production') {
+    console.error('FATAL: JWT_SECRET env var is missing or set to the insecure default. Set a strong random secret before deploying.');
     process.exit(1);
   }
 }
@@ -59,7 +59,7 @@ const limiter = rateLimit({
 });
 app.use('/api/', limiter);
 
-// CORS - enable credentials for session support
+// CORS — auth uses Bearer tokens, so no cookies / credentials are needed
 const allowedOrigins = process.env.CLIENT_URL 
   ? process.env.CLIENT_URL.split(',') 
   : ['http://localhost:5173'];
@@ -75,34 +75,9 @@ app.use(cors({
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true,
 }));
 
 app.use(express.json({ limit: '10mb' }));
-
-// Session configuration with MongoDB store for persistent sessions
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || 'your-secret-key-change-in-production',
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({
-      mongoUrl: process.env.MONGO_URI,
-      touchAfter: 24 * 3600, // Lazy session update (once per 24 hours unless session data changes)
-      crypto: {
-        secret: process.env.SESSION_SECRET || 'your-secret-key-change-in-production'
-      }
-    }),
-    proxy: true, // Trust the reverse proxy
-    cookie: {
-      secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
-      httpOnly: true,
-      maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days (1 month)
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      domain: process.env.NODE_ENV === 'production' ? undefined : 'localhost', 
-    },
-  })
-);
 
 // Swagger Documentation
 // Override CSP specifically for /api-docs — Swagger UI requires inline scripts/styles

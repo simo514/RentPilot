@@ -1,6 +1,8 @@
 import { jest } from '@jest/globals';
 import { validateRequest, parseMultipartData } from '../middleware/validateRequest.js';
+import jwt from 'jsonwebtoken';
 import { requireAuth } from '../middleware/auth.js';
+import { signAccessToken } from '../services/auth.service.js';
 import { catchAsync, errorHandler } from '../middleware/errorHandler.js';
 import AppError from '../utils/AppError.js';
 import Joi from 'joi';
@@ -102,37 +104,52 @@ describe('validateRequest', () => {
 // ---------------------------------------------------------------------------
 describe('requireAuth', () => {
   let req, res, next;
+  const user = { _id: { toString: () => 'user-id-1' }, username: 'admin', role: 'admin' };
+
+  beforeAll(() => {
+    process.env.JWT_SECRET = 'test-secret';
+  });
 
   beforeEach(() => {
-    req = { session: {} };
+    req = { headers: {} };
     res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
     next = jest.fn();
   });
 
-  it('calls next when session is authenticated', () => {
-    req.session = { isAuthenticated: true };
+  it('calls next and sets req.user for a valid access token', () => {
+    req.headers.authorization = `Bearer ${signAccessToken(user)}`;
     requireAuth(req, res, next);
     expect(next).toHaveBeenCalled();
     expect(res.status).not.toHaveBeenCalled();
+    expect(req.user).toEqual({ id: 'user-id-1', username: 'admin', role: 'admin' });
   });
 
-  it('returns 401 when session is missing', () => {
-    req.session = null;
+  it('returns 401 when the Authorization header is missing', () => {
     requireAuth(req, res, next);
     expect(res.status).toHaveBeenCalledWith(401);
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('returns 401 when isAuthenticated is false', () => {
-    req.session = { isAuthenticated: false };
+  it('returns 401 for a non-Bearer header', () => {
+    req.headers.authorization = 'Basic abc';
     requireAuth(req, res, next);
     expect(res.status).toHaveBeenCalledWith(401);
   });
 
-  it('returns 401 when isAuthenticated is absent', () => {
-    req.session = {};
+  it('returns 401 TOKEN_INVALID for a token signed with another secret', () => {
+    req.headers.authorization = `Bearer ${jwt.sign({ sub: 'x' }, 'other-secret')}`;
     requireAuth(req, res, next);
     expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'TOKEN_INVALID' }));
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 TOKEN_EXPIRED for an expired token', () => {
+    const expired = jwt.sign({ sub: 'x', exp: Math.floor(Date.now() / 1000) - 10 }, 'test-secret');
+    req.headers.authorization = `Bearer ${expired}`;
+    requireAuth(req, res, next);
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'TOKEN_EXPIRED' }));
   });
 });
 

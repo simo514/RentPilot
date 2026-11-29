@@ -1,112 +1,106 @@
 import { create } from 'zustand';
-import api from '../lib/axios';
-
-interface User {
-  username: string;
-}
+import api, {
+  AuthSession,
+  AuthUser,
+  clearSession,
+  getRefreshToken,
+  hasAccessToken,
+  refreshSession,
+  setSession,
+  setSessionExpiredHandler,
+} from '../lib/axios';
 
 interface AuthStore {
   isAuthenticated: boolean;
-  user: User | null;
+  user: AuthUser | null;
   loading: boolean;
+  /** true once the initial "am I signed in?" check has finished */
+  initialized: boolean;
   error: string | null;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   clearError: () => void;
 }
 
-const useAuthStore = create<AuthStore>()(
-  (set) => ({
-    isAuthenticated: false,
-    user: null,
-    loading: false,
-    error: null,
+const useAuthStore = create<AuthStore>()((set, get) => ({
+  isAuthenticated: false,
+  user: null,
+  loading: false,
+  initialized: false,
+  error: null,
 
-    login: async (username: string, password: string) => {
-      set({ loading: true, error: null });
-      try {
-        const response = await api.post('/api/auth/login', { username, password });
-        
-        if (response.data.success) {
-          set({
-            isAuthenticated: true,
-            user: response.data.user,
-            loading: false,
-            error: null,
-          });
-          return true;
-        }
-        
-        set({ 
-          loading: false, 
-          error: 'Login failed',
-          isAuthenticated: false,
-          user: null,
-        });
-        return false;
-      } catch (error: any) {
-        const errorMessage = error.response?.data?.message || 'Login failed. Please try again.';
-        set({ 
-          loading: false, 
-          error: errorMessage,
-          isAuthenticated: false,
-          user: null,
-        });
-        return false;
-      }
-    },
+  login: async (username: string, password: string) => {
+    set({ loading: true, error: null });
+    try {
+      const { data } = await api.post<AuthSession & { success: boolean }>('/api/auth/login', {
+        username,
+        password,
+      });
+      setSession(data);
+      set({ isAuthenticated: true, user: data.user, loading: false, initialized: true, error: null });
+      return true;
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.message ||
+        (error.response ? 'Login failed. Please try again.' : 'Cannot reach the server. Check your connection.');
+      set({ loading: false, error: errorMessage, isAuthenticated: false, user: null });
+      return false;
+    }
+  },
 
-    logout: async () => {
-      set({ loading: true });
-      try {
-        await api.post('/api/auth/logout');
-        set({
-          isAuthenticated: false,
-          user: null,
-          loading: false,
-          error: null,
-        });
-      } catch (error) {
-        // Even if logout fails on backend, clear local state
-        set({
-          isAuthenticated: false,
-          user: null,
-          loading: false,
-          error: null,
-        });
-      }
-    },
+  logout: async () => {
+    const refreshToken = getRefreshToken();
+    clearSession();
+    set({ isAuthenticated: false, user: null, loading: false, error: null });
+    try {
+      // Revoke the refresh token on the server (best effort)
+      await api.post('/api/auth/logout', { refreshToken });
+    } catch {
+      /* already signed out locally */
+    }
+  },
 
-    checkAuth: async () => {
-      set({ loading: true });
-      try {
-        const response = await api.get('/api/auth/me');
-        
-        if (response.data.isAuthenticated) {
-          set({
-            isAuthenticated: true,
-            user: response.data.user,
-            loading: false,
-          });
-        } else {
-          set({
-            isAuthenticated: false,
-            user: null,
-            loading: false,
-          });
-        }
-      } catch (error) {
-        set({
-          isAuthenticated: false,
-          user: null,
-          loading: false,
-        });
-      }
-    },
+  checkAuth: async () => {
+    // Already signed in during this page load — nothing to do
+    if (get().isAuthenticated && hasAccessToken()) {
+      set({ initialized: true });
+      return;
+    }
 
-    clearError: () => set({ error: null }),
-  })
-);
+    if (!getRefreshToken()) {
+      set({ isAuthenticated: false, user: null, initialized: true });
+      return;
+    }
+
+    set({ loading: true });
+    try {
+      // Exchange the stored refresh token for a fresh access token + user
+      const session = await refreshSession();
+      set({ isAuthenticated: true, user: session.user, loading: false, initialized: true });
+    } catch {
+      set({ isAuthenticated: false, user: null, loading: false, initialized: true });
+    }
+  },
+
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const { data } = await api.post<AuthSession>('/api/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
+    // Other devices are signed out; this one gets a fresh session
+    setSession(data);
+    set({ user: data.user });
+  },
+
+  clearError: () => set({ error: null }),
+}));
+
+// When a refresh fails mid-session, sign out so ProtectedRoute redirects to /login
+setSessionExpiredHandler(() => {
+  clearSession();
+  useAuthStore.setState({ isAuthenticated: false, user: null, loading: false });
+});
 
 export default useAuthStore;

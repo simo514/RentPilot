@@ -7,20 +7,20 @@ interface ProtectedRouteProps {
 }
 
 function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isAuthenticated, checkAuth, loading } = useAuthStore();
+  const { isAuthenticated, initialized, checkAuth } = useAuthStore();
   const location = useLocation();
 
   useEffect(() => {
-    // Check authentication status on mount
+    // Restore the session from the stored refresh token (page reload / app relaunch)
     checkAuth();
   }, [checkAuth]);
 
-  if (loading) {
+  if (!initialized) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary-500 border-t-transparent mx-auto"></div>
+          <p className="mt-4 text-sm text-gray-500">Loading…</p>
         </div>
       </div>
     );
